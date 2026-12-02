@@ -56,10 +56,6 @@ jobs:
           cmakeVersion: 3.27.0
           ninjaVersion: 1.11.1
 
-      - name: Install Embedded Toolchain
-        uses: carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1 # v1.14.1
-        if: matrix.compiler == 'gcc'
-
       - name: Install CLANG
         run: |
           sudo apt-get update
@@ -84,10 +80,60 @@ jobs:
       - name: Test Project
         run: cd build && ctest --output-on-failure
 
-      - name: Build with gcc -Wextra -Werror
-        if: matrix.compiler == 'gcc'
+  gcc-wextra:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        flags: ["", "-DCONFIG_EXTERNAL_KEY_LOAD=y", "-DCONFIG_USE_UTILS=y", "-DCONFIG_BUILD_LIB_ONLY=y",
+                "-DCONFIG_DISABLE_SMS=y", "-DCMAKE_BUILD_TYPE=Release"]
+        gcc: [13, 14, 15]
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install CMake
+        uses: lukka/get-cmake@fffaaafeea488556c2c12dad60690008bc1caacb # v4.4.2
+        with:
+          cmakeVersion: 3.27.0
+          ninjaVersion: 1.11.1
+
+      - name: Build with gcc-${{ matrix.gcc }} -Wextra -Werror
         run: |
-          cmake -S . -B build-wextra -DBUILD_TESTING=y -DCONFIG_USE_SYSTEM_HEAP=y ${{ matrix.flags }} "-DCMAKE_C_FLAGS=-Wextra -Werror"
-          cmake --build build-wextra
+          cmake -S . -B build -DBUILD_TESTING=y -DCONFIG_USE_SYSTEM_HEAP=y ${{ matrix.flags }} "-DCMAKE_C_FLAGS=-Wextra -Werror"
+          cmake --build build
         env:
-          CC: gcc
+          CC: gcc-${{ matrix.gcc }}
+
+  arm-none-eabi-wextra:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        flags: ["", "-DCONFIG_COMPACT_STORAGE=y", "-DCONFIG_EXTERNAL_KEY_LOAD=y", "-DCONFIG_EXTERNAL_CRYPTO_IMPL=y",
+                "-DCONFIG_USE_UTILS=y", "-DCONFIG_DISABLE_SMS=y", "-DCONFIG_USE_LOGS=y", "-DCMAKE_BUILD_TYPE=MinSizeRel"]
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install CMake
+        uses: lukka/get-cmake@fffaaafeea488556c2c12dad60690008bc1caacb # v4.4.2
+        with:
+          cmakeVersion: 3.27.0
+          ninjaVersion: 1.11.1
+
+      - name: Install Embedded Toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1 # v1.14.1
+
+      - name: Build libraries with arm-none-eabi-gcc -Wextra -Werror
+        run: |
+          cmake -S . -B build -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_C_COMPILER=arm-none-eabi-gcc \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCONFIG_BUILD_LIB_ONLY=y ${{ matrix.flags }} \
+            "-DCMAKE_C_FLAGS=-mcpu=cortex-m33 -mthumb -Wextra -Werror"
+          cmake --build build
