@@ -12,7 +12,7 @@
 #include "onomondo/utils/ss_profile.h"
 
 static uint8_t ss_hex_to_uint8(const char *hex);
-static void ss_hex_string_to_bytes(const uint8_t *hex, size_t hex_len, uint8_t *bytes);
+static void ss_hex_string_to_bytes(const char *hex, size_t hex_len, uint8_t *bytes);
 static uint32_t ss_profile_uint32_from_hex(const char *hex);
 static uint8_t ss_profile_decode(uint16_t len, const char *input_string, struct ss_profile *profile);
 static bool ss_profile_copy_pin(uint8_t *field, const char *data, uint8_t data_len);
@@ -312,11 +312,11 @@ static uint8_t ss_hex_to_uint8(const char *hex)
  *  \param[in] hex a pointer to the hex string
  *  \param[in] hex_len the size of the string
  *  \param[out] bytes the byte array to store the result in, hex_len / 2 bytes long */
-static void ss_hex_string_to_bytes(const uint8_t *hex, size_t hex_len, uint8_t *bytes)
+static void ss_hex_string_to_bytes(const char *hex, size_t hex_len, uint8_t *bytes)
 {
 	size_t i;
 
 	for (i = 0; i < hex_len / 2; i++) {
-		bytes[i] = ss_hex_to_uint8((char *)&hex[i * 2]);
+		bytes[i] = ss_hex_to_uint8(&hex[i * 2]);
 	}
 }
