@@ -32,7 +32,8 @@
 #define VPCD_CTRL_RESET 0x02
 #define VPCD_CTRL_ATR 0x04
 
-bool running = true;
+/* Cleared by sig_usr1(); a signal handler may only write volatile sig_atomic_t */
+static volatile sig_atomic_t running = 1;
 #define POLL_INTERVAL 5 /* sec */
 
 static int vpcd_rx(int socket_fd, uint8_t *buf, size_t len)
@@ -163,8 +164,10 @@ static void handle_poll(struct ss_context *ctx)
 	if (time_prev.tv_sec == 0 && time_prev.tv_usec == 0)
 		time_prev = time;
 
+	/* timeval_subtract() returns 1, not a negative value, when the elapsed
+	 * time is negative (wall clock stepped back); skip that interval. */
 	rc = timeval_subtract(&time_elapsed, &time, &time_prev);
-	if (rc < 0) {
+	if (rc) {
 		goto leave;
 	}
 
@@ -197,7 +200,7 @@ leave:
 static void sig_usr1(int signum)
 {
 	(void)signum;
-	running = false;
+	running = 0;
 }
 
 int main(void)
