@@ -153,13 +153,16 @@ static int concat_sm(struct ss_uicc_sms_rx_state *state, uint8_t *tp_ud, size_t 
 
 	/* Refuse messages the part budget cannot hold: every buffered part
 	 * costs heap, so an over-long concatenation from the wire must not be
-	 * collected at all. */
+	 * collected at all. A uint8_t part count cannot exceed 255, so the
+	 * check only exists when the cap is lowered. */
+#if SS_SMS_RX_MAX_PARTS < 255
 	if (msg_parts > SS_SMS_RX_MAX_PARTS) {
 		SS_LOGP(SSMS, LERROR, "message %u reports %u parts, refusing to buffer more than %u.\n", msg_id,
 			msg_parts, SS_SMS_RX_MAX_PARTS);
 		clear_state(state);
 		return SS_SW_ERR_WRONG_PARAM_INCORRECT_DATA;
 	}
+#endif
 
 	/* Clear state when a new message is detected. Idle is msg_parts == 0 (a
 	 * latched part count is never 0); the reference number may legally be 0. */
