@@ -212,7 +212,7 @@ int ss_fs_chg_add(uint8_t filelist[SS_FS_CHG_BUF_SIZE], const struct ss_list *pa
 	/* Check if there is still enough memory to store the new entry, inform
 	 * the caller when we are out of memory */
 	bytes_free = SS_FS_CHG_BUF_SIZE - (files - filelist);
-	if (bytes_free < path_packed_len)
+	if (bytes_free < (size_t)path_packed_len)
 		return -ENOMEM;
 
 	/* Store path in list and increment number of files, but only if the

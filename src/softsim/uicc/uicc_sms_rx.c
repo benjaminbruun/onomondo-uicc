@@ -366,14 +366,14 @@ int ss_uicc_sms_rx(struct ss_context *ctx, struct ss_buf *sms_tpdu, size_t *resp
 		*response_len = 0;
 		goto leave;
 	}
-	assert(sm_hdr_len <= sms_tpdu->len);
+	assert((size_t)sm_hdr_len <= sms_tpdu->len);
 
 	switch (sm_hdr.tp_mti) {
 	case SMS_MTI_DELIVER:
 		tp_ud = sms_tpdu->data + sm_hdr_len;
 		tp_ud_len = sms_tpdu->len - sm_hdr_len;
 		if (sm_hdr.u.sms_deliver.tp_udhi) {
-			if (tp_ud[0] + 1 <= tp_ud_len) {
+			if ((size_t)tp_ud[0] + 1 <= tp_ud_len) {
 				ud_hdr = tp_ud + 1;
 				ud_hdr_len = tp_ud[0];
 
