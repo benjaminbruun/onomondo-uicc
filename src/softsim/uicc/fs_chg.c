@@ -26,7 +26,7 @@ struct ss_file_blacklist {
 /* Some files serve special internal purposes even though they have 16 bit file
  * identifiers. We don't want the terminal to be notified about file changes
  * in those files even when there is a file change */
-const static struct ss_file_blacklist blacklist[] = {
+static const struct ss_file_blacklist blacklist[] = {
 	{ .path_len = 4, .path = "\x3F\x00\xA0\x01" },
 	{ .path_len = 4, .path = "\x3F\x00\xA0\x02" },
 	{ .path_len = 4, .path = "\x3F\x00\xA0\x03" },
