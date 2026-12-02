@@ -71,7 +71,7 @@ jobs:
 
       - name: Configure and Build Project
         run: |
-          cmake -S . -B build -DBUILD_TESTING=y -DCONFIG_USE_SYSTEM_HEAP=y -DCONFIG_ENABLE_SANITIZE=y ${{ matrix.flags }} ${{ matrix.compiler == 'clang' && '-DCMAKE_C_FLAGS=-Werror' || '' }}
+          cmake -S . -B build -DBUILD_TESTING=y -DCONFIG_USE_SYSTEM_HEAP=y -DCONFIG_ENABLE_SANITIZE=y ${{ matrix.flags }} -DCMAKE_C_FLAGS=-Werror
           cmake --build build
         env:
           CC: ${{ matrix.compiler }}
