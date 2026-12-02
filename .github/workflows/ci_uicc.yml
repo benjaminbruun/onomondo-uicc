@@ -84,10 +84,6 @@ jobs:
       - name: Test Project
         run: cd build && ctest --output-on-failure
 
-      # A second build, without sanitizers: GCC's manual advises against
-      # combining -Werror with sanitizers, whose instrumentation causes false
-      # positives (e.g. -Wformat-overflow in the Release cell). gcc only: clang's
-      # -Wextra also enables -Wunused-parameter, which still fires.
       - name: Build with gcc -Wextra -Werror
         if: matrix.compiler == 'gcc'
         run: |
