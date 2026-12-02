@@ -89,7 +89,7 @@ jobs:
       matrix:
         flags: ["", "-DCONFIG_EXTERNAL_KEY_LOAD=y", "-DCONFIG_USE_UTILS=y", "-DCONFIG_BUILD_LIB_ONLY=y",
                 "-DCONFIG_DISABLE_SMS=y", "-DCMAKE_BUILD_TYPE=Release"]
-        gcc: [13, 14, 15]
+        gcc: [13, 14, 15, 16]
 
     steps:
       - name: Checkout Project
@@ -100,6 +100,12 @@ jobs:
         with:
           cmakeVersion: 3.27.0
           ninjaVersion: 1.11.1
+
+      - name: Install GCC 16
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-16
+        if: matrix.gcc == 16
 
       - name: Build with gcc-${{ matrix.gcc }} -Wextra -Werror
         run: |
