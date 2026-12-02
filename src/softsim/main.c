@@ -49,7 +49,7 @@ static int vpcd_rx(int socket_fd, uint8_t *buf, size_t len)
 	}
 	len_bytes = ntohs(len_rx);
 	if (len_bytes > len) {
-		SS_LOGP(SVPCD, LERROR, "vpcd_rx: buffer too small (%lu < %u) -- abort!\n", len, len_bytes);
+		SS_LOGP(SVPCD, LERROR, "vpcd_rx: buffer too small (%zu < %u) -- abort!\n", len, len_bytes);
 		return -EINVAL;
 	}
 
@@ -68,17 +68,17 @@ static int vpcd_rx(int socket_fd, uint8_t *buf, size_t len)
 static int vpcd_tx(int socket_fd, uint8_t *buf, size_t len)
 {
 	uint16_t len_tx;
-	int rc;
+	ssize_t rc;
 
 	assert(len <= 0xffff);
 
 	len_tx = htons((uint16_t)len);
-	SS_LOGP(SVPCD, LDEBUG, "vpcd_tx: sending %lu bytes: %04x:%s\n", len, len_tx, ss_hexdump(buf, len));
+	SS_LOGP(SVPCD, LDEBUG, "vpcd_tx: sending %zu bytes: %04x:%s\n", len, len_tx, ss_hexdump(buf, len));
 	rc = write(socket_fd, &len_tx, sizeof(len_tx));
 	if (rc != 2)
 		return -EINVAL;
 	rc = write(socket_fd, buf, len);
-	if (rc != len)
+	if (rc < 0 || (size_t)rc != len)
 		return -EINVAL;
 
 	return 0;
@@ -123,8 +123,9 @@ static int handle_request(struct ss_context *ctx, int socket_fd)
 		size_t request_length = rc;
 		/* Card APDU */
 		card_response_len = ss_transact(ctx, card_response, sizeof(card_response), vpcd_pdu, &request_length);
-		if (request_length >= 0 && request_length < rc)
+		if (request_length < (size_t)rc) {
 			SS_LOGP(SVPCD, LERROR, "APDU contained trailing bytes that were ignored.\n");
+		}
 		vpcd_tx(socket_fd, card_response, card_response_len);
 	}
 	return rc;
@@ -153,9 +154,9 @@ static int timeval_subtract(struct timeval *result, struct timeval *x, struct ti
 static void handle_poll(struct ss_context *ctx)
 {
 	struct timeval time;
-	static struct timeval time_prev = {};
+	static struct timeval time_prev = { 0 };
 	struct timeval time_elapsed;
-	static struct timeval timer = {};
+	static struct timeval timer = { 0 };
 	int rc;
 
 	gettimeofday(&time, NULL);
@@ -195,6 +196,7 @@ leave:
  */
 static void sig_usr1(int signum)
 {
+	(void)signum;
 	running = false;
 }
 
@@ -226,7 +228,7 @@ int main(void)
 	vpcd_server_addr.sin_port = htons(VPCD_PORT);
 
 	socket_flag = 1;
-	if (setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, (char *)&socket_flag, sizeof(socket_fd))) {
+	if (setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, &socket_flag, sizeof(socket_flag))) {
 		SS_LOGP(SVPCD, LERROR, "cannot set socket options -- abort!\n");
 		exit(1);
 	}
@@ -248,12 +250,13 @@ int main(void)
 		FD_SET(socket_fd, &fdset);
 
 		rc = select(socket_fd + 1, &fdset, NULL, NULL, &select_timer);
-		if (rc < 0)
+		if (rc < 0) {
 			SS_LOGP(SVPCD, LERROR, "error in select -- abort!\n");
-		else if (rc)
+		} else if (rc) {
 			handle_request(ctx, socket_fd);
-		else
+		} else {
 			SS_LOGP(SVPCD, LERROR, "select timeout -- pcscd silent?\n");
+		}
 
 		handle_poll(ctx);
 	}
