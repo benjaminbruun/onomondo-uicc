@@ -361,9 +361,10 @@ static int apdu_transact(struct ss_context *ctx, struct ss_apdu *apdu)
 			SS_LOGP(SLCHAN, LDEBUG, "Command %s is APDU CASE %u => lc=%u, le=%u\n", cmd->name, cmd->case_,
 				apdu->lc, apdu->le);
 
-			if (apdu->lc)
+			if (apdu->lc) {
 				SS_LOGP(SLCHAN, LDEBUG, "Rx C-APDU body %s (%u bytes)\n",
 					ss_hexdump(apdu->cmd, apdu->lc), apdu->lc);
+			}
 
 			apdu->sw = 0;
 			rc = cmd->handler(apdu);
@@ -453,10 +454,11 @@ out:
 #ifndef CONFIG_DISABLE_SMS
 	if (ctx->fs_chg_record) {
 		SS_LOGP(SLCHAN, LDEBUG, "file changes since last refresh:\n");
-		if (ctx->fs_chg_filelist[0] != 0x00)
+		if (ctx->fs_chg_filelist[0] != 0x00) {
 			ss_fs_chg_dump(ctx->fs_chg_filelist, 1, SLCHAN, LDEBUG);
-		else
+		} else {
 			SS_LOGP(SLCHAN, LDEBUG, " (none)\n");
+		}
 	}
 #endif
 	SS_LOGP(SPROACT, LDEBUG, "proactive sim: %s\n", ctx->proactive.enabled ? "active" : "inactive");
