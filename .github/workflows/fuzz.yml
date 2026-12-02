@@ -42,7 +42,7 @@ jobs:
         run: |
           cmake -S . -B build-fuzz -G Ninja \
             -DBUILD_TESTING=y -DCONFIG_BUILD_FUZZERS=y \
-            -DCONFIG_USE_UTILS=y -DCONFIG_USE_SYSTEM_HEAP=y
+            -DCONFIG_USE_UTILS=y -DCONFIG_USE_SYSTEM_HEAP=y -DCMAKE_C_FLAGS=-Werror
           cmake --build build-fuzz
         env:
           CC: clang
@@ -90,7 +90,7 @@ jobs:
         run: |
           cmake -S . -B build-fuzz -G Ninja \
             -DBUILD_TESTING=y -DCONFIG_BUILD_FUZZERS=y \
-            -DCONFIG_USE_UTILS=y -DCONFIG_USE_SYSTEM_HEAP=y
+            -DCONFIG_USE_UTILS=y -DCONFIG_USE_SYSTEM_HEAP=y -DCMAKE_C_FLAGS=-Werror
           cmake --build build-fuzz
         env:
           CC: clang

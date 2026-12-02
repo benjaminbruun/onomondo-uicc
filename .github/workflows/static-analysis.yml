@@ -57,7 +57,7 @@ jobs:
           cmake -S . -B build
           -DBUILD_TESTING=y -DCONFIG_USE_SYSTEM_HEAP=y ${{ matrix.flags }}
           -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-          -DCMAKE_C_FLAGS=-Werror=unreachable-code
+          "-DCMAKE_C_FLAGS=-Wunreachable-code -Werror"
 
       - name: Build, gates -Wunreachable-code
         run: cmake --build build --parallel
