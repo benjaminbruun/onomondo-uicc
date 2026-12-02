@@ -36,17 +36,22 @@ static uint16_t transact(struct ss_context *ctx, const char *label, const char *
 {
 	uint8_t cmd[300];
 	uint8_t resp[400];
+	static const char digits[] = "0123456789abcdef";
 	size_t i;
 	uint16_t sw = 0;
+	size_t data_len = 0;
 	size_t cmd_len = ss_binary_from_hexstr(cmd, sizeof(cmd), hex);
 	size_t resp_len = ss_application_apdu_transact(ctx, resp, sizeof(resp), cmd, &cmd_len);
 
-	data_out[0] = '\0';
 	if (resp_len >= 2) {
 		sw = (uint16_t)((resp[resp_len - 2] << 8) | resp[resp_len - 1]);
-		for (i = 0; i < resp_len - 2; i++)
-			sprintf(&data_out[i * 2], "%02x", resp[i]);
+		data_len = resp_len - 2;
 	}
+	for (i = 0; i < data_len; i++) {
+		data_out[i * 2] = digits[resp[i] >> 4];
+		data_out[i * 2 + 1] = digits[resp[i] & 0x0f];
+	}
+	data_out[data_len * 2] = '\0';
 	printf("%s: sw=%04x data=%s\n", label, sw, data_out);
 	return sw;
 }
