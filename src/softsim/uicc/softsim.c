@@ -534,15 +534,16 @@ size_t ss_transact(struct ss_context *ctx, uint8_t *response_buf, size_t respons
 	/* Process APDU (softsim) */
 	processed_length = apdu_transact(ctx, apdu);
 	if (ss_sw_is_successful(apdu->sw)) {
-		if (processed_length != _request_len) {
+		if (processed_length < 0 || (size_t)processed_length != _request_len) {
 			/* This is not necessarily an error -- on the remote file handling side,
 			 * it's pretty much to be expected. */
 			SS_LOGP(SIFACE, LINFO, "Processed %d bytes, but request was %zu\n", processed_length,
 				*request_len);
 		}
 		/* The case switch should have caught that already; ensure things fail hard
-		 * if we accessed uninitialized memory */
-		assert(processed_length <= _request_len);
+		 * if we accessed uninitialized memory. A successful command always sets
+		 * processed_length, so -1 (unset) is a bug as well. */
+		assert(processed_length >= 0 && (size_t)processed_length <= _request_len);
 	}
 
 	/* Return the actual request length back to the caller. */
